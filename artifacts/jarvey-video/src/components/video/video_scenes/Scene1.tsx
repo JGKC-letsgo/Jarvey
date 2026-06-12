@@ -4,9 +4,15 @@ import { sceneTransitions } from '@/lib/video';
 
 export const LogoMark = ({ className = "" }: { className?: string }) => (
   <div className={`relative flex items-center justify-center bg-gradient-brand rounded-2xl shadow-lg ${className}`} style={{ width: '4em', height: '4em' }}>
-    <svg viewBox="0 0 100 100" className="w-[60%] h-[60%] text-white" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M70 25v40c0 10-8 15-20 15s-20-5-20-15" />
-      <circle cx="74" cy="68" r="6" fill="currentColor" stroke="none" />
+    <svg viewBox="0 0 28 28" className="w-[55%] h-[55%]" fill="none">
+      <path
+        d="M10.5 8.5h7M14.5 8.5V19a4 4 0 01-8 0"
+        stroke="white"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="19.5" cy="19.5" r="2.2" fill="white" fillOpacity="0.9" />
     </svg>
   </div>
 );
