@@ -1,6 +1,6 @@
-import { 
-  useGetMatter, 
-  useListMatterDocuments, 
+import {
+  useGetMatter,
+  useListMatterDocuments,
   useListResearchQueries,
   useCreateDocument,
   useCreateResearchQuery,
@@ -14,7 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
-import { FileText, Search, Plus, Upload, Play, ShieldAlert, CheckCircle } from "lucide-react";
+import { FileText, Search, Plus, Upload, Play, ShieldAlert, CheckCircle, ArrowLeft, BookOpen } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
+
+const TYPE_COLORS: Record<string, string> = {
+  'M&A': 'bg-violet-50 text-violet-700 border-violet-100',
+  'Corporate': 'bg-blue-50 text-blue-700 border-blue-100',
+  'Litigation': 'bg-red-50 text-red-700 border-red-100',
+  'IP': 'bg-amber-50 text-amber-700 border-amber-100',
+  'Employment': 'bg-green-50 text-green-700 border-green-100',
+  'Real Estate': 'bg-teal-50 text-teal-700 border-teal-100',
+};
 
 export default function MatterDetail() {
   const { matterId: matterIdStr } = useParams();
@@ -55,7 +65,7 @@ export default function MatterDetail() {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListMatterDocumentsQueryKey(matterId) });
         setIsUploadOpen(false);
-        toast({ title: "Document Uploaded", description: "The document is now available for analysis." });
+        toast({ title: "Document uploaded" });
       }
     });
   };
@@ -73,7 +83,7 @@ export default function MatterDetail() {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListResearchQueriesQueryKey(matterId) });
         setIsResearchOpen(false);
-        toast({ title: "Query Submitted", description: "AI is analyzing the research query." });
+        toast({ title: "Query submitted", description: "AI is generating the answer." });
       }
     });
   };
@@ -82,55 +92,77 @@ export default function MatterDetail() {
     analyzeDoc.mutate({ documentId: docId }, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListMatterDocumentsQueryKey(matterId) });
-        toast({ title: "Analysis Complete", description: "Document analysis finished." });
+        toast({ title: "Analysis complete" });
       }
     });
   };
 
   if (matterLoading) {
-    return <div className="p-8 space-y-4"><Skeleton className="h-12 w-1/3" /><Skeleton className="h-32 w-full" /></div>;
+    return (
+      <div className="p-8 max-w-6xl mx-auto space-y-4">
+        <Skeleton className="h-6 w-32" />
+        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-48 w-full" />
+      </div>
+    );
   }
 
-  if (!matter) {
-    return <div className="p-8">Matter not found.</div>;
-  }
+  if (!matter) return <div className="p-8 text-sm text-muted-foreground">Matter not found.</div>;
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-2">
-            <span className="text-xs font-medium px-2 py-1 bg-secondary text-secondary-foreground rounded-md">
-              {matter.type}
-            </span>
-            <span className="text-sm text-muted-foreground">{matter.clientName}</span>
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight font-serif">{matter.name}</h1>
-          {matter.description && <p className="text-muted-foreground mt-2 max-w-2xl">{matter.description}</p>}
+    <div className="p-8 max-w-6xl mx-auto space-y-6 animate-in fade-in duration-400">
+      <Link href="/matters" className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground transition-colors">
+        <ArrowLeft className="w-3.5 h-3.5" /> Matters
+      </Link>
+
+      <div>
+        <div className="flex items-center gap-2.5 mb-2">
+          <span className={cn(
+            "text-[11px] font-semibold px-2 py-0.5 rounded-md border",
+            TYPE_COLORS[matter.type] || 'bg-muted text-muted-foreground border-border'
+          )}>
+            {matter.type}
+          </span>
+          <span className="text-[12px] text-muted-foreground">{matter.clientName}</span>
+          <span className={cn(
+            "text-[10px] font-semibold uppercase tracking-wide ml-auto",
+            matter.status === 'active' ? 'text-green-600' :
+            matter.status === 'closed' ? 'text-muted-foreground' : 'text-amber-600'
+          )}>
+            {matter.status}
+          </span>
         </div>
+        <h1 className="text-2xl font-semibold tracking-tight">{matter.name}</h1>
+        {matter.description && <p className="text-[13px] text-muted-foreground mt-2 max-w-2xl leading-relaxed">{matter.description}</p>}
       </div>
 
       <Tabs defaultValue="documents">
-        <TabsList className="mb-4">
-          <TabsTrigger value="documents" className="gap-2"><FileText className="w-4 h-4" /> Documents</TabsTrigger>
-          <TabsTrigger value="research" className="gap-2"><Search className="w-4 h-4" /> Research</TabsTrigger>
+        <TabsList className="h-9 p-1">
+          <TabsTrigger value="documents" className="gap-1.5 text-[13px] h-7">
+            <FileText className="w-3.5 h-3.5" /> Documents
+          </TabsTrigger>
+          <TabsTrigger value="research" className="gap-1.5 text-[13px] h-7">
+            <Search className="w-3.5 h-3.5" /> Research
+          </TabsTrigger>
         </TabsList>
-        
-        <TabsContent value="documents" className="space-y-4">
+
+        <TabsContent value="documents" className="space-y-4 mt-4">
           <div className="flex justify-between items-center">
-            <h2 className="text-xl font-semibold">Documents</h2>
+            <h2 className="text-[14px] font-semibold">Documents</h2>
             <Dialog open={isUploadOpen} onOpenChange={setIsUploadOpen}>
               <DialogTrigger asChild>
-                <Button className="gap-2"><Upload className="w-4 h-4" /> Upload Document</Button>
+                <Button size="sm" variant="outline" className="gap-1.5 text-[13px]">
+                  <Upload className="w-3.5 h-3.5" /> Upload
+                </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader><DialogTitle>Upload Document</DialogTitle></DialogHeader>
-                <form onSubmit={handleUploadDocument} className="space-y-4 pt-4">
-                  <div className="space-y-2">
+                <form onSubmit={handleUploadDocument} className="space-y-4 pt-2">
+                  <div className="space-y-1.5">
                     <Label htmlFor="name">Document Name</Label>
                     <Input id="name" name="name" required />
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <Label htmlFor="type">Document Type</Label>
                     <Select name="type" required defaultValue="NDA">
                       <SelectTrigger><SelectValue /></SelectTrigger>
@@ -142,11 +174,11 @@ export default function MatterDetail() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="content">Text Content (Simulated upload)</Label>
-                    <Textarea id="content" name="content" className="h-32" required />
+                  <div className="space-y-1.5">
+                    <Label htmlFor="content">Text Content</Label>
+                    <Textarea id="content" name="content" className="h-28 text-[13px]" required placeholder="Paste contract text here..." />
                   </div>
-                  <Button type="submit" className="w-full" disabled={createDocument.isPending}>
+                  <Button type="submit" size="sm" className="w-full" disabled={createDocument.isPending}>
                     {createDocument.isPending ? "Uploading..." : "Upload"}
                   </Button>
                 </form>
@@ -154,28 +186,31 @@ export default function MatterDetail() {
             </Dialog>
           </div>
 
-          <Card>
+          <Card className="border-border">
             <CardContent className="p-0">
               {docsLoading ? (
-                <div className="p-4 space-y-3"><Skeleton className="h-12 w-full"/><Skeleton className="h-12 w-full"/></div>
+                <div className="p-5 space-y-3">
+                  <Skeleton className="h-14 w-full" />
+                  <Skeleton className="h-14 w-full" />
+                </div>
               ) : documents && documents.length > 0 ? (
-                <div className="divide-y">
+                <div className="divide-y divide-border">
                   {documents.map((doc) => (
-                    <div key={doc.id} className="flex items-center justify-between p-4 hover:bg-muted/30 transition-colors">
-                      <div className="flex items-start gap-4">
-                        <FileText className="w-8 h-8 text-primary mt-1" />
-                        <div>
-                          <Link href={`/documents/${doc.id}`} className="font-medium hover:underline text-lg">{doc.name}</Link>
-                          <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
+                    <div key={doc.id} className="flex items-center justify-between px-5 py-4 hover:bg-muted/30 transition-colors">
+                      <div className="flex items-start gap-3.5 min-w-0">
+                        <FileText className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
+                        <div className="min-w-0">
+                          <Link href={`/documents/${doc.id}`} className="text-[13px] font-medium hover:underline line-clamp-1">{doc.name}</Link>
+                          <div className="flex items-center gap-2 mt-0.5 text-[11px] text-muted-foreground">
                             <span>{doc.type}</span>
-                            <span>•</span>
-                            <span className={doc.status === 'analyzed' ? 'text-green-600' : 'text-amber-600'}>
-                              {doc.status.toUpperCase()}
+                            <span>·</span>
+                            <span className={doc.status === 'analyzed' ? 'text-green-600 font-medium' : 'text-amber-600'}>
+                              {doc.status}
                             </span>
                             {doc.riskLevel !== 'none' && (
                               <>
-                                <span>•</span>
-                                <span className={`flex items-center gap-1 ${doc.riskLevel === 'critical' || doc.riskLevel === 'high' ? 'text-destructive' : 'text-amber-600'}`}>
+                                <span>·</span>
+                                <span className={cn("flex items-center gap-1", doc.riskLevel === 'critical' || doc.riskLevel === 'high' ? 'text-destructive' : 'text-amber-600')}>
                                   <ShieldAlert className="w-3 h-3" /> {doc.riskLevel} risk
                                 </span>
                               </>
@@ -183,14 +218,14 @@ export default function MatterDetail() {
                           </div>
                         </div>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="shrink-0 ml-4">
                         {doc.status === 'pending' || doc.status === 'under-review' ? (
-                          <Button size="sm" variant="outline" onClick={() => handleAnalyze(doc.id)} disabled={analyzeDoc.isPending}>
-                            <Play className="w-4 h-4 mr-2" /> Analyze
+                          <Button size="sm" variant="outline" className="h-7 text-[12px] px-2.5 gap-1" onClick={() => handleAnalyze(doc.id)} disabled={analyzeDoc.isPending}>
+                            <Play className="w-3 h-3" /> Analyze
                           </Button>
                         ) : (
                           <Link href={`/documents/${doc.id}`}>
-                            <Button size="sm" variant="secondary">View Analysis</Button>
+                            <Button size="sm" variant="outline" className="h-7 text-[12px] px-2.5">View</Button>
                           </Link>
                         )}
                       </div>
@@ -198,34 +233,36 @@ export default function MatterDetail() {
                   ))}
                 </div>
               ) : (
-                <div className="p-12 text-center text-muted-foreground">
-                  No documents found. Upload one to get started.
+                <div className="py-16 text-center text-muted-foreground">
+                  <p className="text-[13px]">No documents yet. Upload one to get started.</p>
                 </div>
               )}
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="research" className="space-y-4">
+        <TabsContent value="research" className="space-y-4 mt-4">
           <div className="flex justify-between items-center">
-            <h2 className="text-xl font-semibold">AI Research Queries</h2>
+            <h2 className="text-[14px] font-semibold">Research Queries</h2>
             <Dialog open={isResearchOpen} onOpenChange={setIsResearchOpen}>
               <DialogTrigger asChild>
-                <Button className="gap-2"><Search className="w-4 h-4" /> New Query</Button>
+                <Button size="sm" variant="outline" className="gap-1.5 text-[13px]">
+                  <Search className="w-3.5 h-3.5" /> New Query
+                </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader><DialogTitle>Submit Research Query</DialogTitle></DialogHeader>
-                <form onSubmit={handleResearchQuery} className="space-y-4 pt-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="query">Question / Query</Label>
-                    <Textarea id="query" name="query" required className="h-32" placeholder="e.g. What are the standard indemnification carve-outs in Delaware for this type of SaaS agreement?" />
+                <form onSubmit={handleResearchQuery} className="space-y-4 pt-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="query">Question</Label>
+                    <Textarea id="query" name="query" required className="h-28 text-[13px]" placeholder="e.g. What are the standard indemnification carve-outs in Delaware?" />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="jurisdiction">Jurisdiction (Optional)</Label>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="jurisdiction">Jurisdiction <span className="text-muted-foreground font-normal">(optional)</span></Label>
                     <Input id="jurisdiction" name="jurisdiction" placeholder="e.g. Delaware, UK, California" />
                   </div>
-                  <Button type="submit" className="w-full" disabled={createQuery.isPending}>
-                    {createQuery.isPending ? "Generating Answer..." : "Ask AI"}
+                  <Button type="submit" size="sm" className="w-full" disabled={createQuery.isPending}>
+                    {createQuery.isPending ? "Generating..." : "Ask AI"}
                   </Button>
                 </form>
               </DialogContent>
@@ -234,23 +271,30 @@ export default function MatterDetail() {
 
           <div className="space-y-4">
             {queriesLoading ? (
-              <div className="space-y-4"><Skeleton className="h-32 w-full"/><Skeleton className="h-32 w-full"/></div>
+              <div className="space-y-4">
+                <Skeleton className="h-32 w-full" />
+                <Skeleton className="h-32 w-full" />
+              </div>
             ) : queries && queries.length > 0 ? (
               queries.map((q) => (
-                <Card key={q.id}>
-                  <CardHeader className="pb-2 bg-muted/20">
-                    <CardTitle className="text-md font-medium leading-snug">{q.query}</CardTitle>
-                    {q.jurisdiction && <div className="text-xs text-muted-foreground mt-1">Jurisdiction: {q.jurisdiction}</div>}
+                <Card key={q.id} className="border-border">
+                  <CardHeader className="pb-3 border-b border-border">
+                    <CardTitle className="text-[14px] font-semibold leading-snug">{q.query}</CardTitle>
+                    {q.jurisdiction && (
+                      <div className="text-[11px] text-muted-foreground mt-1">
+                        Jurisdiction: <span className="font-medium text-foreground">{q.jurisdiction}</span>
+                      </div>
+                    )}
                   </CardHeader>
                   <CardContent className="pt-4">
-                    <div className="prose prose-sm dark:prose-invert max-w-none">
-                      {q.answer}
-                    </div>
+                    <p className="text-[13px] leading-relaxed text-muted-foreground">{q.answer}</p>
                     {q.citations && q.citations.length > 0 && (
-                      <div className="mt-4 pt-4 border-t border-border/50">
-                        <h4 className="text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground">Citations</h4>
-                        <ul className="text-xs space-y-1">
-                          {q.citations.map((cit, i) => <li key={i} className="text-primary">{cit}</li>)}
+                      <div className="mt-4 pt-4 border-t border-border">
+                        <div className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60 mb-2">Citations</div>
+                        <ul className="space-y-1">
+                          {q.citations.map((cit, i) => (
+                            <li key={i} className="text-[12px] text-blue-600 font-medium">{cit}</li>
+                          ))}
                         </ul>
                       </div>
                     )}
@@ -258,11 +302,10 @@ export default function MatterDetail() {
                 </Card>
               ))
             ) : (
-              <Card>
-                <CardContent className="p-12 text-center text-muted-foreground">
-                  No research queries yet for this matter.
-                </CardContent>
-              </Card>
+              <div className="py-16 text-center text-muted-foreground border border-dashed rounded-xl bg-muted/20">
+                <BookOpen className="w-7 h-7 opacity-30 mx-auto mb-2" />
+                <p className="text-[13px]">No research queries yet for this matter.</p>
+              </div>
             )}
           </div>
         </TabsContent>

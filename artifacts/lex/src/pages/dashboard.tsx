@@ -1,8 +1,9 @@
 import { useGetDashboardStats, useGetRecentActivity, useGetRiskSummary } from "@workspace/api-client-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, FileText, AlertTriangle, Search, Activity, ShieldAlert, FolderSearch } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Briefcase, FileText, AlertTriangle, Search, Activity, ShieldAlert, FolderSearch, ArrowUpRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
 
 export default function Dashboard() {
   const { data: stats, isLoading: statsLoading } = useGetDashboardStats();
@@ -10,198 +11,206 @@ export default function Dashboard() {
   const { data: risk, isLoading: riskLoading } = useGetRiskSummary();
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex justify-between items-end">
+    <div className="p-8 max-w-6xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-400">
+      {/* Header */}
+      <div className="flex justify-between items-start">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight mb-1 font-serif">Command Center</h1>
-          <p className="text-muted-foreground">Overview of your firm's AI-assisted matters and risk profile.</p>
+          <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+          <p className="text-sm text-muted-foreground mt-1">Your firm's AI-assisted legal work at a glance.</p>
         </div>
-        <div className="flex gap-3">
-          <Link href="/matters" className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-background bg-secondary text-secondary-foreground hover:bg-secondary/80 h-10 py-2 px-4" data-testid="btn-view-matters">
-            View Matters
+        <div className="flex gap-2">
+          <Link href="/matters">
+            <Button variant="outline" size="sm" className="gap-1.5 text-[13px]" data-testid="btn-view-matters">
+              View Matters
+            </Button>
           </Link>
-          <Link href="/research" className="inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none ring-offset-background bg-primary text-primary-foreground hover:bg-primary/90 h-10 py-2 px-4" data-testid="btn-new-research">
-            New Research
+          <Link href="/research">
+            <Button size="sm" className="gap-1.5 text-[13px]" data-testid="btn-new-research">
+              New Research
+            </Button>
           </Link>
         </div>
       </div>
 
-      {/* Stats Row */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard 
-          title="Active Matters" 
-          value={stats?.activeMatters} 
-          icon={Briefcase} 
-          loading={statsLoading} 
-          description={`${stats?.totalMatters || 0} total matters`}
-        />
-        <StatCard 
-          title="Documents Analyzed" 
-          value={stats?.documentsAnalyzed} 
-          icon={FileText} 
-          loading={statsLoading} 
-          description={`Out of ${stats?.totalDocuments || 0} total`}
-        />
-        <StatCard 
-          title="Critical Risk Flags" 
-          value={stats?.criticalFlags} 
-          icon={AlertTriangle} 
-          loading={statsLoading} 
-          description={`${stats?.openRiskFlags || 0} total flags`}
-          valueClassName={stats?.criticalFlags && stats.criticalFlags > 0 ? "text-destructive" : ""}
-        />
-        <StatCard 
-          title="DD Rooms" 
-          value={stats?.dueDiligenceRooms} 
-          icon={FolderSearch} 
+      {/* Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          title="Active Matters"
+          value={stats?.activeMatters}
+          icon={Briefcase}
           loading={statsLoading}
-          description="Active diligence processes"
+          sub={`${stats?.totalMatters ?? 0} total`}
+        />
+        <StatCard
+          title="Docs Analyzed"
+          value={stats?.documentsAnalyzed}
+          icon={FileText}
+          loading={statsLoading}
+          sub={`of ${stats?.totalDocuments ?? 0} total`}
+        />
+        <StatCard
+          title="Critical Risks"
+          value={stats?.criticalFlags}
+          icon={AlertTriangle}
+          loading={statsLoading}
+          sub={`${stats?.openRiskFlags ?? 0} open flags`}
+          danger={!!stats?.criticalFlags && stats.criticalFlags > 0}
+        />
+        <StatCard
+          title="DD Rooms"
+          value={stats?.dueDiligenceRooms}
+          icon={FolderSearch}
+          loading={statsLoading}
+          sub="active processes"
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      {/* Activity + Risk */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Activity Feed */}
-        <Card className="lg:col-span-2 flex flex-col shadow-sm border-border/50">
-          <CardHeader className="border-b bg-muted/20 pb-4">
-            <CardTitle className="text-lg font-semibold flex items-center gap-2">
-              <Activity className="w-5 h-5 text-primary" />
+        <div className="lg:col-span-2">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-semibold flex items-center gap-2">
+              <Activity className="w-4 h-4 text-muted-foreground" />
               Recent Activity
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0 flex-1">
-            {activityLoading ? (
-              <div className="p-6 space-y-4">
-                {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-16 w-full" />)}
-              </div>
-            ) : activity && activity.length > 0 ? (
-              <div className="divide-y">
-                {activity.slice(0, 6).map((item) => (
-                  <div key={item.id} className="p-4 hover:bg-muted/30 transition-colors flex items-start gap-4">
-                    <div className="mt-1">
-                      {item.type === 'risk_flagged' && <ShieldAlert className="w-4 h-4 text-destructive" />}
-                      {item.type === 'document_analyzed' && <FileText className="w-4 h-4 text-primary" />}
-                      {item.type === 'research_completed' && <Search className="w-4 h-4 text-accent" />}
-                      {item.type === 'matter_created' && <Briefcase className="w-4 h-4 text-muted-foreground" />}
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium leading-snug">{item.description}</p>
-                      <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
-                        {item.matterName && <span>{item.matterName}</span>}
-                        {item.matterName && item.documentName && <span>•</span>}
-                        {item.documentName && <span className="truncate max-w-[200px]">{item.documentName}</span>}
-                        <span>•</span>
-                        <span>{new Date(item.createdAt).toLocaleDateString()}</span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="p-12 text-center text-muted-foreground flex flex-col items-center">
-                <Activity className="w-8 h-8 opacity-20 mb-3" />
-                <p>No recent activity</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Risk Summary */}
-        <Card className="shadow-sm border-border/50">
-          <CardHeader className="border-b bg-muted/20 pb-4">
-            <CardTitle className="text-lg font-semibold flex items-center gap-2">
-              <ShieldAlert className="w-5 h-5 text-destructive" />
-              Risk Summary
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-6">
-            {riskLoading ? (
-              <div className="space-y-4">
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-              </div>
-            ) : risk ? (
-              <div className="space-y-6">
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="bg-destructive/10 text-destructive rounded-md p-3">
-                    <div className="text-2xl font-bold font-mono">{risk.critical}</div>
-                    <div className="text-xs font-medium uppercase tracking-wider mt-1">Critical</div>
-                  </div>
-                  <div className="bg-amber-500/10 text-amber-600 rounded-md p-3">
-                    <div className="text-2xl font-bold font-mono">{risk.warning}</div>
-                    <div className="text-xs font-medium uppercase tracking-wider mt-1">Warning</div>
-                  </div>
-                  <div className="bg-blue-500/10 text-blue-600 rounded-md p-3">
-                    <div className="text-2xl font-bold font-mono">{risk.info}</div>
-                    <div className="text-xs font-medium uppercase tracking-wider mt-1">Info</div>
-                  </div>
+            </h2>
+          </div>
+          <Card className="border-border">
+            <CardContent className="p-0">
+              {activityLoading ? (
+                <div className="p-5 space-y-4">
+                  {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-12 w-full" />)}
                 </div>
-
-                <div>
-                  <h4 className="text-sm font-semibold mb-3">By Category</h4>
-                  <div className="space-y-3">
-                    {risk.byType.map((type) => (
-                      <div key={type.type} className="flex items-center justify-between">
-                        <span className="text-sm capitalize text-muted-foreground">{type.type}</span>
-                        <div className="flex items-center gap-3">
-                          <div className="w-24 h-2 bg-secondary rounded-full overflow-hidden">
-                            <div 
-                              className="h-full bg-primary rounded-full" 
-                              style={{ width: `${Math.min(100, (type.count / Math.max(1, risk.critical + risk.warning + risk.info)) * 100)}%` }}
-                            />
-                          </div>
-                          <span className="text-sm font-mono font-medium w-6 text-right">{type.count}</span>
+              ) : activity && activity.length > 0 ? (
+                <div className="divide-y divide-border">
+                  {activity.slice(0, 7).map((item) => (
+                    <div key={item.id} className="px-5 py-3.5 flex items-start gap-3.5 hover:bg-muted/40 transition-colors">
+                      <div className="mt-0.5 shrink-0">
+                        {item.type === 'risk_flagged' && <div className="w-2 h-2 rounded-full bg-destructive mt-1.5" />}
+                        {item.type === 'document_analyzed' && <div className="w-2 h-2 rounded-full bg-blue-500 mt-1.5" />}
+                        {item.type === 'research_completed' && <div className="w-2 h-2 rounded-full bg-violet-500 mt-1.5" />}
+                        {(item.type === 'matter_created' || item.type === 'dd_updated') && <div className="w-2 h-2 rounded-full bg-muted-foreground/40 mt-1.5" />}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[13px] leading-snug text-foreground line-clamp-1">{item.description}</p>
+                        <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-muted-foreground">
+                          {item.matterName && <span className="font-medium">{item.matterName}</span>}
+                          {item.matterName && (item.documentName || item.createdAt) && <span>·</span>}
+                          {item.documentName && <span className="truncate max-w-[160px]">{item.documentName}</span>}
+                          {item.documentName && item.createdAt && <span>·</span>}
+                          {item.createdAt && <span>{new Date(item.createdAt).toLocaleDateString()}</span>}
                         </div>
                       </div>
-                    ))}
-                  </div>
+                    </div>
+                  ))}
                 </div>
-              </div>
-            ) : null}
-          </CardContent>
-        </Card>
+              ) : (
+                <div className="py-16 text-center text-muted-foreground">
+                  <Activity className="w-6 h-6 opacity-30 mx-auto mb-2" />
+                  <p className="text-sm">No recent activity</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Risk Summary */}
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-sm font-semibold flex items-center gap-2">
+              <ShieldAlert className="w-4 h-4 text-muted-foreground" />
+              Risk Summary
+            </h2>
+            <Link href="/risk-flags" className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-0.5 transition-colors">
+              View all <ArrowUpRight className="w-3 h-3" />
+            </Link>
+          </div>
+          <Card className="border-border">
+            <CardContent className="p-5">
+              {riskLoading ? (
+                <div className="space-y-3">
+                  <Skeleton className="h-16 w-full" />
+                  <Skeleton className="h-16 w-full" />
+                </div>
+              ) : risk ? (
+                <div className="space-y-5">
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="text-center py-3 px-2 rounded-lg bg-red-50 border border-red-100">
+                      <div className="text-xl font-semibold text-red-600">{risk.critical}</div>
+                      <div className="text-[10px] font-medium text-red-500 uppercase tracking-wide mt-0.5">Critical</div>
+                    </div>
+                    <div className="text-center py-3 px-2 rounded-lg bg-amber-50 border border-amber-100">
+                      <div className="text-xl font-semibold text-amber-600">{risk.warning}</div>
+                      <div className="text-[10px] font-medium text-amber-500 uppercase tracking-wide mt-0.5">Warning</div>
+                    </div>
+                    <div className="text-center py-3 px-2 rounded-lg bg-blue-50 border border-blue-100">
+                      <div className="text-xl font-semibold text-blue-600">{risk.info}</div>
+                      <div className="text-[10px] font-medium text-blue-500 uppercase tracking-wide mt-0.5">Info</div>
+                    </div>
+                  </div>
+
+                  {risk.byType && risk.byType.length > 0 && (
+                    <div className="space-y-2.5">
+                      <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/60">By Category</div>
+                      {risk.byType.map((type) => {
+                        const total = risk.critical + risk.warning + risk.info;
+                        const pct = total > 0 ? Math.round((type.count / total) * 100) : 0;
+                        return (
+                          <div key={type.type} className="flex items-center gap-3">
+                            <span className="text-[12px] capitalize text-muted-foreground w-20 shrink-0">{type.type}</span>
+                            <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+                              <div className="h-full bg-foreground/70 rounded-full" style={{ width: `${pct}%` }} />
+                            </div>
+                            <span className="text-[12px] font-medium tabular-nums w-4 text-right">{type.count}</span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              ) : null}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );
 }
 
-function StatCard({ 
-  title, 
-  value, 
-  icon: Icon, 
-  loading, 
-  description,
-  valueClassName
-}: { 
-  title: string; 
-  value?: number; 
-  icon: any; 
+function StatCard({
+  title,
+  value,
+  icon: Icon,
+  loading,
+  sub,
+  danger,
+}: {
+  title: string;
+  value?: number;
+  icon: any;
   loading: boolean;
-  description?: string;
-  valueClassName?: string;
+  sub?: string;
+  danger?: boolean;
 }) {
   return (
-    <Card className="shadow-sm border-border/50 overflow-hidden relative group">
-      <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-        <Icon className="w-16 h-16" />
-      </div>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
-          {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
+    <Card className="border-border">
+      <CardContent className="p-5">
         {loading ? (
-          <Skeleton className="h-8 w-16" />
-        ) : (
-          <div className="flex flex-col">
-            <span className={`text-3xl font-bold font-mono tracking-tight ${valueClassName || ''}`}>
-              {value !== undefined ? value.toLocaleString() : '-'}
-            </span>
-            {description && (
-              <span className="text-xs text-muted-foreground mt-1">{description}</span>
-            )}
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="h-7 w-12" />
           </div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-[12px] font-medium text-muted-foreground">{title}</span>
+              <Icon className="w-4 h-4 text-muted-foreground/50" />
+            </div>
+            <div className={`text-2xl font-semibold tracking-tight tabular-nums ${danger ? 'text-destructive' : 'text-foreground'}`}>
+              {value !== undefined ? value.toLocaleString() : '—'}
+            </div>
+            {sub && <div className="text-[11px] text-muted-foreground mt-1">{sub}</div>}
+          </>
         )}
       </CardContent>
     </Card>

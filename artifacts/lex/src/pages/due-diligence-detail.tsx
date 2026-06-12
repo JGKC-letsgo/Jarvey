@@ -1,6 +1,6 @@
 import { useGetDueDiligenceRoom, useListDueDiligenceItems, useCreateDueDiligenceItem, useUpdateDueDiligenceItem, getGetDueDiligenceRoomQueryKey, getListDueDiligenceItemsQueryKey } from "@workspace/api-client-react";
 import { useParams, Link } from "wouter";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 export default function DueDiligenceRoomDetail() {
   const { roomId: roomIdStr } = useParams();
@@ -24,7 +25,6 @@ export default function DueDiligenceRoomDetail() {
 
   const createItem = useCreateDueDiligenceItem();
   const updateItem = useUpdateDueDiligenceItem();
-
   const [isNewItemOpen, setIsNewItemOpen] = useState(false);
 
   const handleCreateItem = (e: React.FormEvent<HTMLFormElement>) => {
@@ -42,16 +42,13 @@ export default function DueDiligenceRoomDetail() {
         queryClient.invalidateQueries({ queryKey: getListDueDiligenceItemsQueryKey(roomId) });
         queryClient.invalidateQueries({ queryKey: getGetDueDiligenceRoomQueryKey(roomId) });
         setIsNewItemOpen(false);
-        toast({ title: "Item Added", description: "Checklist item added." });
+        toast({ title: "Item added" });
       }
     });
   };
 
   const handleStatusUpdate = (itemId: number, status: string) => {
-    updateItem.mutate({
-      itemId,
-      data: { status }
-    }, {
+    updateItem.mutate({ itemId, data: { status } }, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListDueDiligenceItemsQueryKey(roomId) });
         queryClient.invalidateQueries({ queryKey: getGetDueDiligenceRoomQueryKey(roomId) });
@@ -60,13 +57,12 @@ export default function DueDiligenceRoomDetail() {
   };
 
   if (roomLoading) return <div className="p-8"><Skeleton className="h-32 w-full" /></div>;
-  if (!room) return <div className="p-8">Room not found.</div>;
+  if (!room) return <div className="p-8 text-sm text-muted-foreground">Room not found.</div>;
 
   const total = room.totalItems || 0;
   const completed = room.completedItems || 0;
   const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
 
-  // Group items by category
   const itemsByCategory = items?.reduce((acc, item) => {
     if (!acc[item.category]) acc[item.category] = [];
     acc[item.category].push(item);
@@ -74,26 +70,26 @@ export default function DueDiligenceRoomDetail() {
   }, {} as Record<string, typeof items>) || {};
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6 animate-in fade-in duration-500">
-      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-        <Link href={`/due-diligence`} className="hover:text-primary transition-colors flex items-center gap-1">
-          <ArrowLeft className="w-4 h-4" /> Back to Rooms
-        </Link>
-      </div>
+    <div className="p-8 max-w-6xl mx-auto space-y-6 animate-in fade-in duration-400">
+      <Link href="/due-diligence" className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground transition-colors">
+        <ArrowLeft className="w-3.5 h-3.5" /> Due Diligence
+      </Link>
 
-      <div className="flex justify-between items-start">
+      <div className="flex justify-between items-start gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight font-serif mb-2">{room.name}</h1>
-          <p className="text-muted-foreground">Deal: {room.dealName}</p>
+          <h1 className="text-2xl font-semibold tracking-tight">{room.name}</h1>
+          <p className="text-[13px] text-muted-foreground mt-1">{room.dealName}</p>
         </div>
         <Dialog open={isNewItemOpen} onOpenChange={setIsNewItemOpen}>
           <DialogTrigger asChild>
-            <Button className="gap-2"><Plus className="w-4 h-4" /> Add Item</Button>
+            <Button size="sm" className="gap-1.5 text-[13px]">
+              <Plus className="w-3.5 h-3.5" /> Add Item
+            </Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader><DialogTitle>Add Checklist Item</DialogTitle></DialogHeader>
-            <form onSubmit={handleCreateItem} className="space-y-4 pt-4">
-              <div className="space-y-2">
+            <form onSubmit={handleCreateItem} className="space-y-4 pt-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="category">Category</Label>
                 <Select name="category" required defaultValue="Corporate">
                   <SelectTrigger><SelectValue /></SelectTrigger>
@@ -106,11 +102,11 @@ export default function DueDiligenceRoomDetail() {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="title">Title / Request</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="title">Request / Title</Label>
                 <Input id="title" name="title" required />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 <Label htmlFor="priority">Priority</Label>
                 <Select name="priority" required defaultValue="medium">
                   <SelectTrigger><SelectValue /></SelectTrigger>
@@ -121,85 +117,102 @@ export default function DueDiligenceRoomDetail() {
                   </SelectContent>
                 </Select>
               </div>
-              <Button type="submit" className="w-full" disabled={createItem.isPending}>Add Item</Button>
+              <Button type="submit" size="sm" className="w-full" disabled={createItem.isPending}>Add Item</Button>
             </form>
           </DialogContent>
         </Dialog>
       </div>
 
-      <Card className="bg-primary text-primary-foreground border-none">
-        <CardContent className="p-6">
-          <div className="flex justify-between items-end mb-4">
+      {/* Progress bar */}
+      <Card className="border-border">
+        <CardContent className="p-5">
+          <div className="flex items-end justify-between mb-3">
             <div>
-              <div className="text-3xl font-bold">{progress}% Complete</div>
-              <div className="text-primary-foreground/80 text-sm">{completed} of {total} items reviewed</div>
+              <div className="text-2xl font-semibold tabular-nums">{progress}%</div>
+              <div className="text-[12px] text-muted-foreground mt-0.5">{completed} of {total} items reviewed</div>
             </div>
-            <div className="text-right">
-              <div className="text-sm font-medium bg-primary-foreground/20 px-3 py-1 rounded-full uppercase tracking-wider">
-                {room.status}
-              </div>
-            </div>
+            <span className={cn(
+              "text-[10px] font-semibold uppercase tracking-wide",
+              room.status === 'active' ? 'text-green-600' : 'text-muted-foreground'
+            )}>
+              {room.status}
+            </span>
           </div>
-          <Progress value={progress} className="h-3 bg-primary-foreground/20" /> {/* Needs custom coloring in dark mode maybe, but default works */}
+          <Progress value={progress} className="h-2" />
         </CardContent>
       </Card>
 
       {itemsLoading ? (
-        <div className="space-y-4"><Skeleton className="h-32 w-full" /></div>
+        <div className="space-y-3">
+          <Skeleton className="h-48 w-full" />
+          <Skeleton className="h-48 w-full" />
+        </div>
       ) : Object.keys(itemsByCategory).length > 0 ? (
-        <div className="space-y-8 mt-8">
+        <div className="space-y-8">
           {Object.entries(itemsByCategory).map(([category, catItems]) => (
-            <div key={category} className="space-y-4">
-              <h2 className="text-xl font-semibold border-b pb-2">{category}</h2>
-              <div className="grid gap-3">
-                {catItems.map(item => (
-                  <Card key={item.id} className="overflow-hidden">
-                    <div className="flex items-center p-4">
-                      <div className="mr-4">
-                        {item.status === 'approved' ? <CheckCircle className="w-6 h-6 text-green-500" /> :
-                         item.status === 'flagged' ? <AlertTriangle className="w-6 h-6 text-destructive" /> :
-                         <Clock className="w-6 h-6 text-muted-foreground" />}
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2">
-                          <h4 className="font-medium">{item.title}</h4>
-                          {item.priority === 'high' && <span className="px-2 py-0.5 text-[10px] uppercase font-bold bg-destructive/10 text-destructive rounded-sm">High Priority</span>}
-                        </div>
-                        <div className="text-sm text-muted-foreground mt-1 flex items-center gap-4">
-                          <span>Status: <span className="font-medium text-foreground capitalize">{item.status.replace('-', ' ')}</span></span>
-                          {item.documentId && (
-                            <Link href={`/documents/${item.documentId}`} className="flex items-center gap-1 text-primary hover:underline">
-                              <FileText className="w-3 h-3" /> View Doc
-                            </Link>
-                          )}
-                        </div>
-                      </div>
-                      <div className="ml-4 flex gap-2">
-                        <Select 
-                          value={item.status} 
-                          onValueChange={(val) => handleStatusUpdate(item.id, val)}
-                        >
-                          <SelectTrigger className="w-[140px] h-8 text-xs">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="pending">Pending</SelectItem>
-                            <SelectItem value="uploaded">Uploaded</SelectItem>
-                            <SelectItem value="under-review">Under Review</SelectItem>
-                            <SelectItem value="approved">Approved</SelectItem>
-                            <SelectItem value="flagged">Flagged</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-                  </Card>
-                ))}
+            <div key={category}>
+              <div className="flex items-center gap-3 mb-3">
+                <h2 className="text-[13px] font-semibold">{category}</h2>
+                <div className="flex-1 border-t border-border" />
+                <span className="text-[11px] text-muted-foreground">{catItems.length} items</span>
               </div>
+              <Card className="border-border">
+                <CardContent className="p-0">
+                  <div className="divide-y divide-border">
+                    {catItems.map(item => (
+                      <div key={item.id} className="flex items-center gap-3.5 px-5 py-3.5 hover:bg-muted/30 transition-colors">
+                        <div className="shrink-0">
+                          {item.status === 'approved' ? <CheckCircle className="w-4 h-4 text-green-500" /> :
+                           item.status === 'flagged' ? <AlertTriangle className="w-4 h-4 text-destructive" /> :
+                           <Clock className="w-4 h-4 text-muted-foreground/50" />}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[13px] font-medium line-clamp-1">{item.title}</span>
+                            {item.priority === 'high' && (
+                              <span className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 bg-red-50 text-red-600 border border-red-100 rounded shrink-0">High</span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-3 mt-0.5 text-[11px] text-muted-foreground">
+                            <span className="capitalize">{item.status.replace('-', ' ')}</span>
+                            {item.documentId && (
+                              <Link href={`/documents/${item.documentId}`} className="flex items-center gap-1 text-blue-600 hover:underline">
+                                <FileText className="w-3 h-3" /> View Doc
+                              </Link>
+                            )}
+                          </div>
+                        </div>
+                        <div className="shrink-0">
+                          <Select
+                            value={item.status}
+                            onValueChange={(val) => handleStatusUpdate(item.id, val)}
+                          >
+                            <SelectTrigger className="w-[130px] h-7 text-[12px]">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="pending">Pending</SelectItem>
+                              <SelectItem value="uploaded">Uploaded</SelectItem>
+                              <SelectItem value="under-review">Under Review</SelectItem>
+                              <SelectItem value="approved">Approved</SelectItem>
+                              <SelectItem value="flagged">Flagged</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           ))}
         </div>
       ) : (
-        <Card><CardContent className="p-12 text-center text-muted-foreground">No items in this data room yet.</CardContent></Card>
+        <Card className="border-border">
+          <CardContent className="py-16 text-center text-muted-foreground">
+            <p className="text-[13px]">No items in this data room yet.</p>
+          </CardContent>
+        </Card>
       )}
     </div>
   );
