@@ -2,21 +2,33 @@
 
 :root {
   --color-primary: #7c3aed;
-  --color-secondary: #c084fc;
-  --color-accent: #8b5cf6;
+  --color-secondary: #a78bfa;
+  --color-accent: #ede9fe;
 
   --color-bg-light: #ffffff;
-  --color-bg-dark: #0f0a1e;
-  --color-bg-muted: #f4f4f5;
+  --color-bg-dark: #ffffff;
+  --color-bg-muted: #f5f3ff;
+  --color-bg-card: #ffffff;
 
-  --color-text-primary: #0f0a1e;
-  --color-text-secondary: #52525b;
-  --color-text-muted: #a1a1aa;
+  --color-border: #ede9fe;
+  --color-border-strong: #c4b5fd;
+
+  --color-text-primary: #1e1333;
+  --color-text-secondary: #4b4568;
+  --color-text-muted: #9890b8;
   --color-text-inverse: #ffffff;
 
-  --color-success: #10b981;
-  --color-warning: #f59e0b;
-  --color-error: #ef4444;
+  --color-lilac-50: #faf5ff;
+  --color-lilac-100: #f3e8ff;
+  --color-lilac-200: #e9d5ff;
+  --color-lilac-300: #d8b4fe;
+  --color-lilac-400: #c084fc;
+  --color-lilac-500: #a855f7;
+  --color-lilac-600: #9333ea;
+
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-error: #dc2626;
 
   --font-display: 'Playfair Display', serif;
   --font-body: 'Inter', sans-serif;
@@ -46,14 +58,15 @@ body {
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background: #ffffff;
 }
 
 .bg-gradient-brand {
-  background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-primary) 100%);
+  background: linear-gradient(135deg, var(--color-lilac-400) 0%, var(--color-primary) 100%);
 }
 
 .text-gradient-brand {
-  background: linear-gradient(135deg, var(--color-secondary) 0%, var(--color-primary) 100%);
+  background: linear-gradient(135deg, var(--color-lilac-400) 0%, var(--color-primary) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }

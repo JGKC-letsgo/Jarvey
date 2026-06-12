@@ -70,24 +70,24 @@ export default function VideoTemplate({
 
   return (
     <>
-      <div className="relative w-full h-screen overflow-hidden bg-[var(--color-bg-dark)] font-sans">
-        {/* Persistent background layers */}
+      <div className="relative w-full h-screen overflow-hidden bg-white font-sans">
+        {/* Soft lilac ambient blobs */}
         <div className="absolute inset-0 pointer-events-none">
           <motion.div
-            className="absolute rounded-full opacity-30 blur-[100px]"
-            style={{ background: 'radial-gradient(circle, var(--color-secondary), transparent)' }}
+            className="absolute rounded-full opacity-40 blur-[120px]"
+            style={{ background: 'radial-gradient(circle, #e9d5ff, transparent)' }}
             animate={{
               x: ['-20vw', '40vw', '-10vw', '60vw', '-20vw'][sceneIndex] ?? '0vw',
               y: ['-10vh', '50vh', '80vh', '20vh', '-10vh'][sceneIndex] ?? '0vh',
               scale: [1, 1.5, 0.8, 1.2, 1][sceneIndex] ?? 1,
-              width: '60vw',
-              height: '60vw',
+              width: '55vw',
+              height: '55vw',
             }}
             transition={{ duration: 2, ease: [0.16, 1, 0.3, 1] }}
           />
           <motion.div
-            className="absolute rounded-full opacity-20 blur-[120px]"
-            style={{ background: 'radial-gradient(circle, var(--color-primary), transparent)' }}
+            className="absolute rounded-full opacity-25 blur-[150px]"
+            style={{ background: 'radial-gradient(circle, #c4b5fd, transparent)' }}
             animate={{
               x: ['60vw', '-10vw', '70vw', '-20vw', '60vw'][sceneIndex] ?? '0vw',
               y: ['60vh', '-10vh', '20vh', '70vh', '60vh'][sceneIndex] ?? '0vh',
