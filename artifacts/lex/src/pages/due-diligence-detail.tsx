@@ -48,7 +48,7 @@ export default function DueDiligenceRoomDetail() {
   };
 
   const handleStatusUpdate = (itemId: number, status: string) => {
-    updateItem.mutate({ itemId, data: { status } }, {
+    updateItem.mutate({ roomId, itemId, data: { status } }, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: getListDueDiligenceItemsQueryKey(roomId) });
         queryClient.invalidateQueries({ queryKey: getGetDueDiligenceRoomQueryKey(roomId) });
