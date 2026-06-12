@@ -34,7 +34,7 @@ export function Layout({ children }: LayoutProps) {
             <div className="w-6 h-6 bg-foreground rounded-md flex items-center justify-center">
               <Scale className="w-3.5 h-3.5 text-background" />
             </div>
-            <span className="font-semibold text-sm tracking-tight text-sidebar-foreground">Lex</span>
+            <span className="font-semibold text-sm tracking-tight text-sidebar-foreground">Jarvey</span>
           </div>
         </div>
 
@@ -87,7 +87,7 @@ export function Layout({ children }: LayoutProps) {
             <div className="w-6 h-6 bg-foreground rounded-md flex items-center justify-center">
               <Scale className="w-3.5 h-3.5 text-background" />
             </div>
-            <span className="font-semibold text-sm tracking-tight">Lex</span>
+            <span className="font-semibold text-sm tracking-tight">Jarvey</span>
           </div>
         </header>
         <div className="flex-1 overflow-auto">

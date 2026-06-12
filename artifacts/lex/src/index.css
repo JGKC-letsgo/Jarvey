@@ -76,50 +76,50 @@
   --elevate-2: rgba(0,0,0, .055);
 
   --background: 0 0% 100%;
-  --foreground: 240 10% 3.9%;
+  --foreground: 263 20% 8%;
 
-  --border: 240 5.9% 90%;
-  --input: 240 5.9% 90%;
-  --ring: 240 10% 3.9%;
+  --border: 263 25% 88%;
+  --input: 263 25% 88%;
+  --ring: 263 50% 55%;
 
   --card: 0 0% 100%;
-  --card-foreground: 240 10% 3.9%;
-  --card-border: 240 5.9% 90%;
+  --card-foreground: 263 20% 8%;
+  --card-border: 263 25% 88%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 3.9%;
-  --popover-border: 240 5.9% 90%;
+  --popover-foreground: 263 20% 8%;
+  --popover-border: 263 25% 88%;
 
-  --primary: 240 10% 3.9%;
+  --primary: 263 20% 8%;
   --primary-foreground: 0 0% 98%;
 
-  --secondary: 240 4.8% 95.9%;
-  --secondary-foreground: 240 5.9% 10%;
+  --secondary: 263 40% 95%;
+  --secondary-foreground: 263 30% 20%;
 
-  --muted: 240 4.8% 95.9%;
-  --muted-foreground: 240 3.8% 46.1%;
+  --muted: 263 35% 96%;
+  --muted-foreground: 263 15% 48%;
 
-  --accent: 240 4.8% 95.9%;
-  --accent-foreground: 240 5.9% 10%;
+  --accent: 263 52% 70%;
+  --accent-foreground: 0 0% 100%;
 
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 98%;
 
-  --sidebar: 240 4.8% 97.5%;
-  --sidebar-foreground: 240 5.9% 10%;
-  --sidebar-border: 240 5.9% 90%;
-  --sidebar-primary: 240 10% 3.9%;
+  --sidebar: 263 38% 97%;
+  --sidebar-foreground: 263 20% 12%;
+  --sidebar-border: 263 25% 88%;
+  --sidebar-primary: 263 20% 8%;
   --sidebar-primary-foreground: 0 0% 98%;
-  --sidebar-accent: 240 5.9% 93%;
-  --sidebar-accent-foreground: 240 10% 3.9%;
+  --sidebar-accent: 263 42% 91%;
+  --sidebar-accent-foreground: 263 30% 18%;
   --sidebar-accent-border: transparent;
-  --sidebar-ring: 240 10% 3.9%;
+  --sidebar-ring: 263 50% 55%;
 
-  --chart-1: 240 10% 3.9%;
-  --chart-2: 221 83% 53%;
-  --chart-3: 240 3.8% 46.1%;
+  --chart-1: 263 20% 8%;
+  --chart-2: 263 52% 65%;
+  --chart-3: 263 15% 52%;
   --chart-4: 0 72% 51%;
-  --chart-5: 240 4.8% 95.9%;
+  --chart-5: 263 40% 95%;
 
   --app-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --app-font-serif: 'Inter', sans-serif;
