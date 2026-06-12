@@ -1,22 +1,31 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Lex — AI Legal Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: matters
+    description: Legal matters management
+  - name: documents
+    description: Document management and analysis
+  - name: research
+    description: AI legal research
+  - name: due-diligence
+    description: Due diligence rooms
+  - name: dashboard
+    description: Dashboard and analytics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +33,460 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /matters:
+    get:
+      operationId: listMatters
+      tags: [matters]
+      summary: List all matters
+      responses:
+        "200":
+          description: List of matters
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Matter"
+    post:
+      operationId: createMatter
+      tags: [matters]
+      summary: Create a new matter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatterInput"
+      responses:
+        "201":
+          description: Created matter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Matter"
+
+  /matters/{matterId}:
+    get:
+      operationId: getMatter
+      tags: [matters]
+      summary: Get a matter by ID
+      parameters:
+        - name: matterId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Matter detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Matter"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateMatter
+      tags: [matters]
+      summary: Update a matter
+      parameters:
+        - name: matterId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatterUpdate"
+      responses:
+        "200":
+          description: Updated matter
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Matter"
+    delete:
+      operationId: deleteMatter
+      tags: [matters]
+      summary: Delete a matter
+      parameters:
+        - name: matterId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /matters/{matterId}/documents:
+    get:
+      operationId: listMatterDocuments
+      tags: [documents]
+      summary: List documents in a matter
+      parameters:
+        - name: matterId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Document"
+    post:
+      operationId: createDocument
+      tags: [documents]
+      summary: Upload / register a document in a matter
+      parameters:
+        - name: matterId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentInput"
+      responses:
+        "201":
+          description: Created document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+
+  /documents/{documentId}:
+    get:
+      operationId: getDocument
+      tags: [documents]
+      summary: Get a document by ID
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Document detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+    delete:
+      operationId: deleteDocument
+      tags: [documents]
+      summary: Delete a document
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /documents/{documentId}/analyze:
+    post:
+      operationId: analyzeDocument
+      tags: [documents]
+      summary: Trigger AI analysis of a document
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentAnalysis"
+
+  /documents/{documentId}/analysis:
+    get:
+      operationId: getDocumentAnalysis
+      tags: [documents]
+      summary: Get existing analysis for a document
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentAnalysis"
+        "404":
+          description: No analysis yet
+
+  /matters/{matterId}/research:
+    get:
+      operationId: listResearchQueries
+      tags: [research]
+      summary: List research queries for a matter
+      parameters:
+        - name: matterId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of research queries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ResearchQuery"
+    post:
+      operationId: createResearchQuery
+      tags: [research]
+      summary: Submit a legal research question
+      parameters:
+        - name: matterId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResearchQueryInput"
+      responses:
+        "201":
+          description: Research query with AI answer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResearchQuery"
+
+  /due-diligence-rooms:
+    get:
+      operationId: listDueDiligenceRooms
+      tags: [due-diligence]
+      summary: List all due diligence rooms
+      responses:
+        "200":
+          description: List of rooms
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DueDiligenceRoom"
+    post:
+      operationId: createDueDiligenceRoom
+      tags: [due-diligence]
+      summary: Create a new due diligence room
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DueDiligenceRoomInput"
+      responses:
+        "201":
+          description: Created room
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DueDiligenceRoom"
+
+  /due-diligence-rooms/{roomId}:
+    get:
+      operationId: getDueDiligenceRoom
+      tags: [due-diligence]
+      summary: Get a due diligence room
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Room detail with checklist items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DueDiligenceRoomDetail"
+    patch:
+      operationId: updateDueDiligenceRoom
+      tags: [due-diligence]
+      summary: Update a due diligence room
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DueDiligenceRoomUpdate"
+      responses:
+        "200":
+          description: Updated room
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DueDiligenceRoom"
+
+  /due-diligence-rooms/{roomId}/items:
+    get:
+      operationId: listDueDiligenceItems
+      tags: [due-diligence]
+      summary: List checklist items in a room
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of checklist items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DueDiligenceItem"
+    post:
+      operationId: createDueDiligenceItem
+      tags: [due-diligence]
+      summary: Add a checklist item to a room
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DueDiligenceItemInput"
+      responses:
+        "201":
+          description: Created item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DueDiligenceItem"
+
+  /due-diligence-rooms/{roomId}/items/{itemId}:
+    patch:
+      operationId: updateDueDiligenceItem
+      tags: [due-diligence]
+      summary: Update checklist item status
+      parameters:
+        - name: roomId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DueDiligenceItemUpdate"
+      responses:
+        "200":
+          description: Updated item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DueDiligenceItem"
+
+  /risk-flags:
+    get:
+      operationId: listRiskFlags
+      tags: [documents]
+      summary: List all risk flags across all documents
+      responses:
+        "200":
+          description: All risk flags
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RiskFlag"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get aggregate dashboard statistics
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent activity feed
+      responses:
+        "200":
+          description: Recent activity items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /dashboard/risk-summary:
+    get:
+      operationId: getRiskSummary
+      tags: [dashboard]
+      summary: Get risk flags grouped by severity
+      responses:
+        "200":
+          description: Risk summary by severity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +494,377 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    Matter:
+      type: object
+      required: [id, name, type, status, clientName, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          description: "e.g. Corporate, Litigation, M&A, IP, Employment, Real Estate"
+        status:
+          type: string
+          description: "active | closed | on-hold"
+        clientName:
+          type: string
+        description:
+          type: ["string", "null"]
+        documentCount:
+          type: integer
+        riskFlagCount:
+          type: integer
+        createdAt:
+          type: string
+
+    MatterInput:
+      type: object
+      required: [name, type, clientName]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        clientName:
+          type: string
+        description:
+          type: string
+
+    MatterUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        status:
+          type: string
+        clientName:
+          type: string
+        description:
+          type: string
+
+    Document:
+      type: object
+      required: [id, matterId, name, type, status, riskLevel, uploadedAt]
+      properties:
+        id:
+          type: integer
+        matterId:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          description: "NDA, Service Agreement, LOI, SaaS Terms, Employment, etc."
+        status:
+          type: string
+          description: "pending | under-review | analyzed | approved | flagged"
+        riskLevel:
+          type: string
+          description: "none | low | medium | high | critical"
+        content:
+          type: ["string", "null"]
+          description: "Raw document text content"
+        uploadedAt:
+          type: string
+        analyzedAt:
+          type: ["string", "null"]
+
+    DocumentInput:
+      type: object
+      required: [name, type]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        content:
+          type: string
+
+    DocumentAnalysis:
+      type: object
+      required: [id, documentId, summary, overallRisk, riskFlags, recommendations, analyzedAt]
+      properties:
+        id:
+          type: integer
+        documentId:
+          type: integer
+        summary:
+          type: string
+        overallRisk:
+          type: string
+          description: "none | low | medium | high | critical"
+        riskFlags:
+          type: array
+          items:
+            $ref: "#/components/schemas/RiskFlag"
+        recommendations:
+          type: array
+          items:
+            type: string
+        playbookResults:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlaybookCheck"
+        analyzedAt:
+          type: string
+
+    RiskFlag:
+      type: object
+      required: [id, documentId, severity, type, description]
+      properties:
+        id:
+          type: integer
+        documentId:
+          type: integer
+        documentName:
+          type: ["string", "null"]
+        matterName:
+          type: ["string", "null"]
+        severity:
+          type: string
+          description: "info | warning | critical"
+        type:
+          type: string
+          description: "liability | indemnity | ip | termination | payment | confidentiality | other"
+        description:
+          type: string
+        clauseText:
+          type: ["string", "null"]
+        recommendation:
+          type: ["string", "null"]
+
+    PlaybookCheck:
+      type: object
+      required: [id, category, result]
+      properties:
+        id:
+          type: integer
+        category:
+          type: string
+        checkName:
+          type: string
+        result:
+          type: string
+          description: "pass | flag | missing"
+        detail:
+          type: ["string", "null"]
+
+    ResearchQuery:
+      type: object
+      required: [id, matterId, query, answer, createdAt]
+      properties:
+        id:
+          type: integer
+        matterId:
+          type: integer
+        query:
+          type: string
+        answer:
+          type: string
+        citations:
+          type: array
+          items:
+            type: string
+        jurisdiction:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ResearchQueryInput:
+      type: object
+      required: [query]
+      properties:
+        query:
+          type: string
+        jurisdiction:
+          type: string
+
+    DueDiligenceRoom:
+      type: object
+      required: [id, name, dealName, status, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        dealName:
+          type: string
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+          description: "active | closed | pending"
+        totalItems:
+          type: integer
+        completedItems:
+          type: integer
+        createdAt:
+          type: string
+
+    DueDiligenceRoomInput:
+      type: object
+      required: [name, dealName]
+      properties:
+        name:
+          type: string
+        dealName:
+          type: string
+        description:
+          type: string
+
+    DueDiligenceRoomUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        dealName:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+
+    DueDiligenceRoomDetail:
+      type: object
+      required: [id, name, dealName, status, items, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        dealName:
+          type: string
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DueDiligenceItem"
+        totalItems:
+          type: integer
+        completedItems:
+          type: integer
+        createdAt:
+          type: string
+
+    DueDiligenceItem:
+      type: object
+      required: [id, roomId, category, title, status]
+      properties:
+        id:
+          type: integer
+        roomId:
+          type: integer
+        category:
+          type: string
+          description: "Corporate, Financial, Legal, IP, Employment, Real Estate, Environmental, Tax"
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+          description: "pending | uploaded | under-review | approved | flagged"
+        priority:
+          type: string
+          description: "low | medium | high"
+        documentId:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]
+
+    DueDiligenceItemInput:
+      type: object
+      required: [category, title]
+      properties:
+        category:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+
+    DueDiligenceItemUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+        notes:
+          type: string
+        documentId:
+          type: integer
+
+    DashboardStats:
+      type: object
+      required: [totalMatters, activeMatters, totalDocuments, documentsAnalyzed, openRiskFlags, criticalFlags, dueDiligenceRooms, researchQueries]
+      properties:
+        totalMatters:
+          type: integer
+        activeMatters:
+          type: integer
+        totalDocuments:
+          type: integer
+        documentsAnalyzed:
+          type: integer
+        openRiskFlags:
+          type: integer
+        criticalFlags:
+          type: integer
+        dueDiligenceRooms:
+          type: integer
+        researchQueries:
+          type: integer
+
+    ActivityItem:
+      type: object
+      required: [id, type, description, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          description: "matter_created | document_analyzed | risk_flagged | research_completed | dd_updated"
+        description:
+          type: string
+        matterName:
+          type: ["string", "null"]
+        documentName:
+          type: ["string", "null"]
+        severity:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    RiskSummary:
+      type: object
+      required: [critical, warning, info, byType]
+      properties:
+        critical:
+          type: integer
+        warning:
+          type: integer
+        info:
+          type: integer
+        byType:
+          type: array
+          items:
+            $ref: "#/components/schemas/RiskByType"
+
+    RiskByType:
+      type: object
+      required: [type, count]
+      properties:
+        type:
+          type: string
+        count:
+          type: integer

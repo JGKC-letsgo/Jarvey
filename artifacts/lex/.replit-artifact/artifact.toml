@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Lex — AI Legal Platform"
+version = "1.0.0"
+id = "artifacts/lex"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20388
+
+[services.development]
+run = "pnpm --filter @workspace/lex run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/lex", "run", "build" ]
+publicDir = "artifacts/lex/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20388"
+BASE_PATH = "/"
