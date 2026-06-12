@@ -5,9 +5,9 @@ import {
   Search,
   ShieldAlert,
   FolderSearch,
-  Scale
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { JarveyIcon } from "./jarvey-logo";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -31,9 +31,7 @@ export function Layout({ children }: LayoutProps) {
         {/* Logo */}
         <div className="h-14 flex items-center px-4 border-b border-border">
           <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 bg-foreground rounded-md flex items-center justify-center">
-              <Scale className="w-3.5 h-3.5 text-background" />
-            </div>
+            <JarveyIcon size={26} />
             <span className="font-semibold text-sm tracking-tight text-sidebar-foreground">Jarvey</span>
           </div>
         </div>
@@ -84,9 +82,7 @@ export function Layout({ children }: LayoutProps) {
       <main className="flex-1 flex flex-col min-w-0 bg-background">
         <header className="h-14 border-b border-border flex items-center px-6 md:hidden bg-sidebar">
           <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 bg-foreground rounded-md flex items-center justify-center">
-              <Scale className="w-3.5 h-3.5 text-background" />
-            </div>
+            <JarveyIcon size={26} />
             <span className="font-semibold text-sm tracking-tight">Jarvey</span>
           </div>
         </header>
