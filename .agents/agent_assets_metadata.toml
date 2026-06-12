@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "kRgVoM4hV27FCShUHgE6y"
+uri = "file://artifacts/jarvey-video/public/audio/bg_music.mp3"
+type = "audio"
+title = "Jarvey product walkthrough background music"
