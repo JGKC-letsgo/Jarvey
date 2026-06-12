@@ -6,7 +6,7 @@ export const LogoMark = ({ className = "" }: { className?: string }) => (
   <div className={`relative flex items-center justify-center bg-gradient-brand rounded-2xl shadow-lg ${className}`} style={{ width: '4em', height: '4em' }}>
     <svg viewBox="0 0 100 100" className="w-[60%] h-[60%] text-white" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M70 25v40c0 10-8 15-20 15s-20-5-20-15" />
-      <circle cx="50" cy="20" r="5" fill="currentColor" stroke="none" />
+      <circle cx="74" cy="68" r="6" fill="currentColor" stroke="none" />
     </svg>
   </div>
 );
