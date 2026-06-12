@@ -22,6 +22,8 @@ export function JarveyIcon({ size = 28 }: { size?: number }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+      {/* Accent dot */}
+      <circle cx="19.5" cy="19.5" r="2.2" fill="white" fillOpacity="0.9" />
     </svg>
   );
 }
