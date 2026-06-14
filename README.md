@@ -2,7 +2,7 @@
 
 > Your firm's legal work, elevated.
 
-Jarvey is an enterprise-grade AI legal platform that brings AI-powered contract analysis, legal research, due diligence data rooms, and matter management into a single, modern workspace.
+Jarvey is an AI legal platform that brings AI-powered contract analysis, legal research, due diligence data rooms, and matter management into a single, modern workspace.
 
 **Live app:** https://jarvey-legal.replit.app
 
